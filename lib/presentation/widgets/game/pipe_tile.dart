@@ -4,7 +4,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:pipes/domain/board_controller.dart';
 import 'package:pipes/domain/models/pipe.dart';
-import 'package:pipes/presentation/widgets/game/pipe_painter.dart';
+
+import 'animated_pipe.dart';
 
 class PipeTile extends StatelessWidget {
   const PipeTile({
@@ -25,22 +26,16 @@ class PipeTile extends StatelessWidget {
       builder: (final context, final grid, _) {
         final Pipe pipe = grid[index];
         return GestureDetector(
-          onTap: () => controller.handleTap(index),
+          onTap: () => onPressed(),
           child: TweenAnimationBuilder<double>(
-            duration: const Duration(milliseconds: 100),
+            duration: const Duration(milliseconds: 300),
             tween: Tween(end: pipe.turns * (pi / 2)),
+            curve: Curves.easeOutBack,
             builder: (final context, final angle, _) {
               return Transform.rotate(
                 angle: angle,
-                child: CustomPaint(
-                  painter: PipePainter(
-                    pipe: pipe,
-                    inactiveColor: Colors.grey,
-                    activeColor: Colors.green,
-                    terminatorActiveColor: Colors.yellow.shade800,
-                    terminatorInativeColor: Colors.amber.shade200,
-                    starterColor: Colors.green,
-                  ),
+                child: AnimatedPipe(
+                  pipe: pipe,
                 ),
               );
             },

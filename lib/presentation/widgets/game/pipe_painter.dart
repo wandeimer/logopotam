@@ -5,25 +5,22 @@ import 'package:pipes/domain/models/side.dart';
 class PipePainter extends CustomPainter {
   PipePainter({
     required this.pipe,
-    required this.inactiveColor,
-    required this.activeColor,
-    required this.terminatorActiveColor,
-    required this.terminatorInativeColor,
+    required this.lineColor,
+    required this.terminatorColor,
     required this.starterColor,
   });
 
   final Pipe pipe;
-  final Color inactiveColor;
-  final Color activeColor;
-  final Color terminatorActiveColor;
-  final Color terminatorInativeColor;
+  final Color lineColor;
+  final Color terminatorColor;
   final Color starterColor;
 
   @override
-  void paint(final Canvas canvas, final Size size) {
+  void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
+
     final paint = Paint()
-      ..color = pipe.isActivated ? activeColor : inactiveColor
+      ..color = lineColor
       ..strokeWidth = 5
       ..strokeCap = StrokeCap.round;
 
@@ -38,22 +35,24 @@ class PipePainter extends CustomPainter {
       canvas.drawLine(center, endpoint, paint);
     }
 
-    // Draw specific markers based on sealed type
+    // Markers
     switch (pipe) {
       case StarterPipe():
-        canvas.drawCircle(center, 8, paint..color = starterColor);
+        canvas.drawCircle(center, 8, Paint()..color = starterColor);
         canvas.drawCircle(center, 3, Paint()..color = Colors.white);
+
       case TerminatorPipe():
-        canvas.drawCircle(
-          center,
-          7,
-          paint..color = pipe.isActivated ? terminatorActiveColor : terminatorInativeColor,
-        );
+        canvas.drawCircle(center, 7, Paint()..color = terminatorColor);
+
       case MiddlePipe():
         canvas.drawCircle(center, 2, paint);
     }
   }
 
   @override
-  bool shouldRepaint(final PipePainter old) => old.pipe != pipe;
+  bool shouldRepaint(covariant PipePainter oldDelegate) {
+    return oldDelegate.lineColor != lineColor ||
+        oldDelegate.terminatorColor != terminatorColor ||
+        oldDelegate.pipe != pipe;
+  }
 }

@@ -4,6 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:pipes/domain/models/pipe.dart';
 import 'package:pipes/domain/models/side.dart';
 
+import 'audio_service.dart';
+import 'di/setup_di.dart';
+
 class BoardController extends ChangeNotifier implements ValueListenable<List<Pipe>> {
   BoardController() {
     _gridNotifier = ValueNotifier<List<Pipe>>([]);
@@ -24,6 +27,8 @@ class BoardController extends ChangeNotifier implements ValueListenable<List<Pip
   int get maxScore => _gridNotifier.value.length * 2 * 1000;
 
   int get score => max(0, maxScore - interactions * 100);
+
+  final _audio = getIt<AudioService>();
 
   @override
   List<Pipe> get value => _gridNotifier.value;
@@ -147,12 +152,16 @@ class BoardController extends ChangeNotifier implements ValueListenable<List<Pip
 
   void handleTap(final int i) {
     if (isVictory) return;
+    _audio.playSfx("press.mp3");
     _interactions++;
     final list = List<Pipe>.from(_gridNotifier.value);
     list[i] = list[i].rotate();
     _gridNotifier.value = list;
     final int size = sqrt(list.length).toInt();
     updateFlow(size);
+    if (isVictory) {
+      _audio.playSfx("victory.mp3");
+    }
   }
 
   void updateFlow(final int size) {

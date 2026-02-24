@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:pipes/domain/audio_service.dart';
 import 'package:pipes/domain/board_controller.dart';
 import 'package:pipes/domain/models/pipe.dart';
 import 'package:pipes/presentation/widgets/game/pipe_tile.dart';
 import 'package:pipes/presentation/widgets/game/status_bar.dart';
+
+import '../../domain/di/setup_di.dart';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({
@@ -19,10 +22,19 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen> {
   late final BoardController controller = BoardController();
 
+  final audio = getIt<AudioService>();
+
   @override
   void initState() {
     super.initState();
     controller.generateBoard(widget.size);
+    audio.playMusic("background.mp3");
+  }
+
+  @override
+  void dispose() {
+    audio.stopMusic();
+    super.dispose();
   }
 
   @override
@@ -43,7 +55,7 @@ class _GameScreenState extends State<GameScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 StatusBar(
-                  controller: BoardController(),
+                  controller: controller,
                 ),
                 const Spacer(),
                 Expanded(
